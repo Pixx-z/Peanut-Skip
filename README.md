@@ -23,7 +23,9 @@ Open **Peanut Skip** near the upper left of the player to see timestamps, play t
 
 ## Optional advance scan
 
-In a **separate tab**, open the training replay and choose **Scan next 3**. Version 1.0 scans a fixed sample of three consecutive Tarkov replays after the training video, in [first](https://www.youtube.com/watch?v=RgCeVr_S9z4), [second](https://www.youtube.com/watch?v=v8qeC-e-AjU), [third](https://www.youtube.com/watch?v=ADAlZ9d-QXo) order. It does not follow your watch history.
+In a **separate tab**, open the training replay and choose **Scan next 3**. Version 1.1 scans a fixed sample of three consecutive Tarkov replays after the training video, in [first](https://www.youtube.com/watch?v=RgCeVr_S9z4), [second](https://www.youtube.com/watch?v=v8qeC-e-AjU), [third](https://www.youtube.com/watch?v=ADAlZ9d-QXo) order. It does not follow your watch history.
+
+The scanner requests **144p** in its own tab and displays the actual resolution beside the speed. It keeps YouTube’s quality preference separate by suppressing writes to that preference in the scan tab. If 144p is unavailable or YouTube changes the player, scanning continues at the available quality. Normal viewing tabs keep their own resolution.
 
 Leave the scan tab open and the computer awake. You can watch in another tab. The queue plays muted at 4×, takes about 5½ hours plus buffering, uses bandwidth and may change your YouTube watch history and resume positions. Use **Stop scan** before closing the tab so **Resume scan** is available. If the tab closed unexpectedly, reopen the active replay with `#peanut-scan` appended to its URL.
 

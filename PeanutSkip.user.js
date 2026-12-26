@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Peanut Skip
 // @namespace    local.peanut.skip
-// @version      1.0.0
+// @version      1.1.0
 // @description  Private 20-second sub and Yoda skips for TheBurntPeanut replays
 // @match        https://www.youtube.com/*
 // @noframes
@@ -25,6 +25,48 @@ const known = id => get('clips_'+id,id===seed ? times.map((t,k)=>({t,k})) : []);
 const job = () => get('queue', {i:0,at:0});
 const scanning = () => location.hash==='#peanut-scan' && job().active && queue[job().i]===videoId();
 let mode = scanning()?'scan':'watch', id='', v, ui, box, note, progress, toggle, controls;
+// YouTube's player can save a manual range across tabs. In the scan document
+// only, discard writes to its quality preference before YouTube starts.
+function protectQuality(){
+  const proto=Storage.prototype, undo=[];
+  const restore=()=>{for(const fn of undo)fn();};
+  try{
+    for(const key of ['setItem','removeItem']){
+      const original=proto[key];
+      function guarded(name,...args){
+        if(this===window.localStorage && /^yt-player-quality(?:-|$)/.test(name))return;
+        return Reflect.apply(original,this,[name,...args]);
+      }
+      proto[key]=guarded;
+      undo.push(()=>{if(proto[key]===guarded)proto[key]=original;});
+    }
+    return restore;
+  }catch{restore();return null;}
+}
+let unguard=mode==='scan'?protectQuality():null;
+let nextQualityCheck=0, limitedPlayer=null, previousQuality='auto';
+function scanQuality(){
+  if(!unguard||mode!=='scan'||!scanReady||!scanning()||v.videoHeight===144||
+     v.seeking||v.readyState<2||performance.now()<nextQualityCheck)return;
+  nextQualityCheck=performance.now()+15000;
+  const player=v.closest('#movie_player');
+  try{
+    if(!player?.getAvailableQualityLevels?.().includes('tiny')||
+       typeof player.setPlaybackQualityRange!=='function')return;
+    if(!limitedPlayer){
+      previousQuality=player.getPreferredQuality?.()||'auto';
+      limitedPlayer=player;
+    }
+    player.setPlaybackQualityRange('tiny','tiny');
+  }catch{/* Keep matching at the available resolution if the player API changes. */}
+}
+function releaseQuality(){
+  if(limitedPlayer?.isConnected){
+    try{limitedPlayer.setPlaybackQualityRange(previousQuality,previousQuality);}catch{}
+  }
+  limitedPlayer=null;nextQualityCheck=0;
+  unguard?.();unguard=null;
+}
 let audio, stream, input, proc, filter, refs=get('prints',[]), clips=[], bypass=-1, undo, hide;
 let expanded=false, running=true, busy=false, scanReady=false, lastSave=0, lastFrame=0;
 let training=null, trial=null, status='', lastHit=-100, peak=0, checked=0;
@@ -222,7 +264,8 @@ function paint(){
   box.hidden=!expanded&&!status&&!undo&&mode!=='scan';
   toggle.hidden=!box.hidden;
   note.textContent=status||(mode==='scan'?'Muted scan · '+(queue.indexOf(id)+1)+' of 3':!running?'Paused':!refs.length?'Learn both alerts from the example VOD':audio?.state==='suspended'?'Click to enable sound matching':checked&&performance.now()-checked<3000?'Matching both alerts':v?.paused?'Ready on play':'Waiting for player audio');
-  progress.textContent=(mode==='scan'?fmt(v.currentTime)+' / '+fmt(v.duration||0)+' · '+v.playbackRate+'× · ':'')+clips.length+' saved here · 20 s each';
+  const resolution=v.videoHeight?v.videoHeight+'p':'loading';
+  progress.textContent=(mode==='scan'?fmt(v.currentTime)+' / '+fmt(v.duration||0)+' · '+v.playbackRate+'× · '+resolution+' · ':'')+clips.length+' saved here · 20 s each';
 }
 function render(){
   if(!controls)return;
@@ -311,7 +354,7 @@ function finish(done){
   j.active=done&&j.i<queue.length;
   put('queue',j);
   if(j.active){location.replace(url(queue[j.i])+'#peanut-scan');return;}
-  mode='watch';expanded=true;release();
+  mode='watch';expanded=true;release();releaseQuality();
   window.history.replaceState(null,'',location.pathname+location.search);
   message(done?'All three scanned':'Scan stopped · progress saved');render();
 }
@@ -326,6 +369,7 @@ function updateScan(){
   if(!scanReady)return;
   if(v.ended||v.duration-v.currentTime<.6){finish(true);return;}
   v.muted=true;
+  scanQuality();
   if(v.playbackRate!==rate||v.preservesPitch)speed(true);
   if(v.paused){message('Paused · press Play to resume');return;}
   if(audio?.state==='suspended'){message('Click the video to enable analysis');return;}
@@ -343,6 +387,7 @@ function detach(){
   lastHit=-100;bypass=-1;scanReady=false;expanded=false;
 }
 function poll(){
+  if(unguard&&!scanning())releaseQuality();
   const key=videoId(),page=document.querySelector('ytd-watch-flexy[video-id="'+CSS.escape(String(key))+'"]');
   const player=page?.querySelector('#movie_player');
   const current=player?.querySelector('video.html5-main-video');
