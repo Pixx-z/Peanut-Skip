@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Peanut Skip
 // @namespace    local.peanut.skip
-// @version      1.2.1
+// @version      1.2.2
 // @description  Private 30-second sub and 20-second Yoda skips for TheBurntPeanut replays
 // @match        https://www.youtube.com/*
 // @noframes
@@ -176,7 +176,7 @@ function read(e){
     if(pos===size){
       const p=peaks(samples);
       samples.copyWithin(0,512);pos=512;
-      if(p.length>3)checked=performance.now();
+      if(p.length>3){checked=performance.now();if(mode==='scan')heardAt=now;}
       examine(p,now-(data.length-i-1)*v.playbackRate/48000);
     }
   }
@@ -351,7 +351,7 @@ function finish(done){
   if(mode!=='scan')return;
   scanReady=false;v.pause();speed(false);
   const j=job();
-  if(done){j.i++;j.at=0;}else j.at=Math.max(0,v.currentTime-12);
+  if(done){j.i++;j.at=0;}else j.at=Math.max(j.at,heardAt-12);
   j.active=done&&j.i<queue.length;
   put('queue',j);
   if(j.active){location.replace(url(queue[j.i])+'#peanut-scan');return;}
@@ -359,28 +359,59 @@ function finish(done){
   window.history.replaceState(null,'',location.pathname+location.search);
   message(done?'All three scanned':'Scan stopped · progress saved');render();
 }
+let heardAt=-1, scanHeight=0, reconnects=0, captureSince=0;
 async function beginScan(){
   const j=job();
   v.muted=true;v.currentTime=j.at;speed(true);reset();
-  scanReady=true;lastSave=performance.now();checked=lastSave;
+  scanReady=true;lastSave=captureSince=performance.now();checked=0;
+  heardAt=-1;scanHeight=v.videoHeight;reconnects=0;
   try{listen();await v.play();}catch{message('Press Play to start the muted scan');}
   render();
 }
+// A resolution change can replace the media source without ending the old
+// capture track. Reconnect and overlap the last audio-confirmed checkpoint.
+function reconnect(){
+  const resume=job().at;
+  release();checked=0;heardAt=-1;captureSince=performance.now();
+  v.currentTime=resume;
+  v.muted=true;speed(true);
+  v.play().catch(()=>message('Press Play to resume analysis'));
+}
 function updateScan(){
   if(!scanReady)return;
-  if(v.ended||v.duration-v.currentTime<.6){finish(true);return;}
+  const now=performance.now();
+  if(v.ended||v.duration-v.currentTime<.6){
+    if(heardAt>=0&&v.duration-heardAt<12)finish(true);
+    else if(reconnects++<2)reconnect();
+    else {v.pause();message('End not verified · press Play to retry');}
+    return;
+  }
   v.muted=true;
   scanQuality();
+  if(v.videoHeight && scanHeight!==v.videoHeight){
+    scanHeight=v.videoHeight;
+    if(scanHeight===144){reconnect();return;}
+  }
   if(v.playbackRate!==rate||v.preservesPitch)speed(true);
   if(v.paused){message('Paused · press Play to resume');return;}
+  if(v.seeking||v.readyState<2){message('Buffering');return;}
   if(audio?.state==='suspended'){message('Click the video to enable analysis');return;}
-  if(performance.now()-checked>45000){
-    message('No audio for 45 s · check the player');return;
+  if(!checked||now-checked>2500){
+    if(now-Math.max(checked,captureSince)>9000){
+      if(reconnects>=3){
+        v.pause();reconnects=0;message('No audio · press Play to retry');return;
+      }
+      reconnects++;reconnect();
+    }
+    message('Connecting player audio');return;
   }
-  if(performance.now()-lastSave>10000){
-    put('queue',{...job(),at:Math.max(0,v.currentTime-12)});lastSave=performance.now();
+  if(now-lastSave>10000&&heardAt>=0){
+    const at=Math.max(0,heardAt-12);
+    if(at>job().at){put('queue',{...job(),at});reconnects=0;}
+    lastSave=now;
   }
-  status='';paint();
+  status='Muted scan · '+(queue.indexOf(id)+1)+' of 3 · Audio '+fmt(heardAt);
+  paint();
 }
 function detach(){
   if(v){v.removeEventListener('seeking',reset);v.removeEventListener('timeupdate',due);}
@@ -405,7 +436,7 @@ function poll(){
     mount();
     if(mode==='scan')beginScan();
   }
-  if(!v.paused&&running&&(refs.length||busy))listen();
+  if(!v.paused&&!v.seeking&&v.readyState>=2&&running&&(refs.length||busy))listen();
   if(mode==='scan')updateScan();
   else if(!busy){due();paint();}
 }
