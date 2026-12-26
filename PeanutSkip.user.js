@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Peanut Skip
 // @namespace    local.peanut.skip
-// @version      1.3.0
-// @description  Private 25-second sub and 20-second Yoda skips for TheBurntPeanut replays
+// @version      1.4.0
+// @description  Adjustable local sub and Yoda skips for TheBurntPeanut replays
 // @match        https://www.youtube.com/*
 // @noframes
 // @run-at       document-start
@@ -16,7 +16,16 @@
 (() => {
 'use strict';
 const seed = '8D_LGwHqbac', queue = ['RgCeVr_S9z4','v8qeC-e-AjU','ADAlZ9d-QXo'];
-const labels = ['Subs','Yoda'], times = [720,2083], seconds = [25,20], lead = [3,0];
+const labels = ['Subs','Yoda'], times = [720,2083], defaults = {lead:[3,0],seconds:[25,20]};
+const timingKey='skipTiming';
+function validTiming(value){
+  const pair=(a,min)=>Array.isArray(a)&&a.length===2&&a.every(n=>Number.isInteger(n)&&n>=min&&n<=120);
+  return pair(value?.lead,0)&&pair(value?.seconds,1);
+}
+function timing(value){
+  return validTiming(value)?value:defaults;
+}
+let {lead,seconds}=timing(GM_getValue(timingKey,null));
 const skipStart = clip => clip.t + (clip.manual ? 0 : lead[clip.k]);
 const skipEnd = clip => skipStart(clip) + seconds[clip.k];
 const videoId = () => location.pathname === '/watch' && new URL(location.href).searchParams.get('v');
@@ -241,6 +250,62 @@ function button(parent,txt,fn){
   const b=el('button',parent,txt);b.type='button';
   b.onclick=e=>{e.stopPropagation();fn();};return b;
 }
+let editor,fillTimes,closePanel;
+function timingEditor(parent){
+  const form=el('form',parent);
+  form.noValidate=true;
+  form.autocomplete='off';
+  const grid=el('div',form);grid.className='timings';
+  for(const title of ['Alert','Wait (s)','Skip (s)','Ends at'])el('small',grid,title);
+  const fields=labels.map(label=>{
+    el('span',grid,label);
+    function number(name,min){
+      const field=el('input',grid);
+      field.setAttribute('aria-label',label+' '+name+' in seconds');
+      Object.assign(field,{type:'number',min:String(min),max:'120',step:'1',required:true});
+      return field;
+    }
+    return {delay:number('wait',0),duration:number('skip',1),end:el('span',grid)};
+  });
+  const save=button(form,'Save times',()=>form.requestSubmit());save.className='save';
+  button(form,'Reset to defaults',()=>{fillTimes(defaults);feedback.textContent='Click Save times to use the defaults.';});
+  const feedback=el('small',form);feedback.setAttribute('role','status');
+  function preview(){
+    const draft={lead:[],seconds:[]};
+    fields.forEach(({delay,duration,end})=>{
+      draft.lead.push(delay.valueAsNumber);draft.seconds.push(duration.valueAsNumber);
+      end.textContent=delay.validity.valid&&duration.validity.valid?'+'+(delay.valueAsNumber+duration.valueAsNumber)+' s':'—';
+    });
+    const valid=validTiming(draft);
+    save.disabled=!valid;
+    feedback.textContent=valid?'Wait after the alert, then skip.':'Use whole seconds. Wait 0–120, skip 1–120.';
+    return draft;
+  }
+  fillTimes=value=>{
+    fields.forEach(({delay,duration},i)=>{
+      delay.value=value.lead[i];duration.value=value.seconds[i];
+    });
+    preview();
+  };
+  form.addEventListener('input',preview);
+  form.addEventListener('submit',e=>{
+    e.preventDefault();e.stopPropagation();
+    const draft=preview();
+    if(!validTiming(draft))return;
+    try{put(timingKey,draft);}catch{feedback.textContent='Could not save. Try again.';return;}
+    ({lead,seconds}=draft);
+    feedback.textContent='Saved for all Peanut replays.';
+    render();
+  });
+  form.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();form.requestSubmit();}
+  });
+  fillTimes({lead,seconds});
+  return form;
+}
+function openPanel(){
+  expanded=true;box.scrollTop=0;fillTimes({lead,seconds});render();
+}
 function mount(){
   ui=document.createElement('div');ui.id='peanut-skip';
   ui.style.cssText='position:absolute;top:56px;left:14px;z-index:68;text-align:left;pointer-events:auto';
@@ -250,24 +315,37 @@ function mount(){
   max-height:55vh;overflow:auto;box-shadow:0 3px 12px #0004;font:14px/1.5 system-ui}
   button{background:#343732;color:white;border:none;border-radius:7px;padding:6px 9px;margin:3px 4px 3px 0;cursor:pointer;font:600 13px system-ui}
   button:hover,button:focus{background:#4b544d}strong{color:#ffd292}small{display:block;color:#c7ccc1}
-  #tab{background:#1b1d1be6;color:#ffda98;opacity:.22}#tab:hover,#tab:focus{opacity:1}
+  #tab{background:#1b1d1be6;color:#ffda98;opacity:.5}#tab:hover,#tab:focus{opacity:1}
+  section{cursor:auto;max-width:min(355px,85vw);overscroll-behavior:contain}
+  header{display:flex;justify-content:space-between;align-items:center}
+  form{padding:9px 0;border-block:1px solid #464941;margin:9px 0}
+  .timings{display:grid;grid-template-columns:auto 72px 72px auto;align-items:center;gap:6px 10px;margin-bottom:7px}
+  .timings span{font-variant-numeric:tabular-nums}
+  input{box-sizing:border-box;width:100%;background:#242821;color:#fff;border:1px solid #74786c;border-radius:6px;font:600 15px system-ui;padding:5px 7px;color-scheme:dark;user-select:text}
+  input:invalid{border-color:#ffa78c}
+  button:focus-visible,input:focus{outline:2px solid #ffd292;outline-offset:1px}
+  button.save{background:#ffda98;color:#241d0f}button:disabled{opacity:.5;cursor:default}
   [hidden]{display:none!important}a{color:#bfead9;text-decoration:underline;margin-right:10px}
   `);
-  toggle=button(root,'Peanut Skip',()=>{expanded=true;render();});toggle.id='tab';
-  box=el('section',root);el('strong',box,'Peanut Skip');
-  note=el('div',box);progress=el('small',box);controls=el('div',box);
+  toggle=button(root,'Peanut Skip',openPanel);toggle.id='tab';
+  box=el('section',root);
+  const header=el('header',box);el('strong',header,'Peanut Skip');
+  closePanel=button(header,'Close',()=>{expanded=false;undo=null;message('');toggle.focus();});
+  note=el('div',box);progress=el('small',box);editor=timingEditor(box);controls=el('div',box);
   v.closest('#movie_player').appendChild(ui);
-  ui.addEventListener('click',e=>e.stopPropagation());
-  ui.addEventListener('keydown',e=>e.stopPropagation());
+  for(const type of ['click','dblclick','pointerdown','mousedown','keydown','keyup','keypress']){
+    ui.addEventListener(type,e=>e.stopPropagation());
+  }
   render();
 }
 function paint(){
   if(!ui)return;
   box.hidden=!expanded&&!status&&!undo&&mode!=='scan';
   toggle.hidden=!box.hidden;
+  editor.hidden=closePanel.hidden=!expanded||busy||mode==='scan';
   note.textContent=status||(mode==='scan'?'Muted scan · '+(queue.indexOf(id)+1)+' of 3':!running?'Paused':!refs.length?'Learn both alerts from the example VOD':audio?.state==='suspended'?'Click to enable sound matching':checked&&performance.now()-checked<3000?'Matching both alerts':v?.paused?'Ready on play':'Waiting for player audio');
   const resolution=v.videoHeight?v.videoHeight+'p':'loading';
-  progress.textContent=(mode==='scan'?fmt(v.currentTime)+' / '+fmt(v.duration||0)+' · '+v.playbackRate+'× · '+resolution+' · ':'')+clips.length+' saved here · Subs '+seconds[0]+' s after '+lead[0]+' s · Yoda '+seconds[1]+' s';
+  progress.textContent=(mode==='scan'?fmt(v.currentTime)+' / '+fmt(v.duration||0)+' · '+v.playbackRate+'× · '+resolution+' · ':'')+clips.length+' saved here';
 }
 function render(){
   if(!controls)return;
@@ -275,7 +353,7 @@ function render(){
   if(undo)button(controls,'Undo',rewind);
   if(mode==='scan'){button(controls,'Stop scan',()=>finish(false));return;}
   if(busy)return;
-  if(!expanded){if(status&&!undo)button(controls,'Open',()=>{expanded=true;render();});return;}
+  if(!expanded){if(status)button(controls,'Open',openPanel);return;}
   if(audio?.state==='suspended')button(controls,'Enable audio matching',listen);
   if(id===seed)button(controls,refs.length?'Relearn and test':'Learn and test both',calibrate);
   else if(!refs.length)el('a',controls,'Open example VOD').href=url(seed);
@@ -292,7 +370,6 @@ function render(){
     }
   }
   button(controls,running?'Pause skips':'Enable skips',()=>{running=!running;status='';render();});
-  button(controls,'Close',()=>{expanded=false;message('');});
   el('small',controls,'Alt + J skips '+seconds[0]+' s · Alt + K skips '+seconds[1]+' s · Alt + U undoes');
 }
 function speed(fast){
@@ -445,13 +522,20 @@ document.addEventListener('play',e=>{
   if(mode==='scan'&&scanning()&&e.target.matches?.('video.html5-main-video'))e.target.muted=true;
 },true);
 document.addEventListener('keydown',e=>{
-  if(!v||busy||mode!=='watch'||!e.altKey||e.repeat||e.ctrlKey||e.target.closest?.('input,textarea,[contenteditable=true]'))return;
+  if(e.target===ui||!v||busy||mode!=='watch'||!e.altKey||e.repeat||e.ctrlKey||e.target.closest?.('input,textarea,[contenteditable=true]'))return;
   if(e.code==='KeyU')rewind();
   else if(e.code==='KeyJ'||e.code==='KeyK')jump({k:e.code==='KeyJ'?0:1,t:v.currentTime,manual:true});
   else return;
   e.preventDefault();e.stopPropagation();
 },true);
 document.addEventListener('pointerdown',()=>{if(audio?.state==='suspended')audio.resume().catch(()=>{});},true);
+GM_addValueChangeListener(timingKey,(_,old,next,remote)=>{
+  if(!remote)return;
+  ({lead,seconds}=timing(next));
+  if(!ui)return;
+  if(!editor.matches(':focus-within'))fillTimes({lead,seconds});
+  render();
+});
 for(const key of [seed,...queue])GM_addValueChangeListener('clips_'+key,(_,old,next,remote)=>{
   if(remote&&id===key){clips=next;render();}
 });

@@ -1,6 +1,6 @@
 # Peanut Skip
 
-Skip the recurring helicopter sub celebration and Yoda scream in TheBurntPeanut’s YouTube replays. For subs, the player keeps the first **3 seconds** and then skips **25 seconds**. An alert detected at 12:00 skips from 12:03 to 12:28. Yoda skips from the detected start to **20 seconds** later. Updating applies these timings to existing matches without rescanning. This unofficial userscript runs locally in Brave with Tampermonkey.
+Skip the recurring helicopter sub celebration and Yoda scream in TheBurntPeanut’s YouTube replays. For sub celebrations, the default timing keeps the first **3 seconds** and then skips **25 seconds**. An alert detected at 12:00 skips from 12:03 to 12:28. Yoda skips from the detected start to **20 seconds** later. Updating applies these timings to existing matches without rescanning. This unofficial userscript runs locally in Brave with Tampermonkey.
 
 [Install Peanut Skip](https://raw.githubusercontent.com/Pixx-z/Peanut-Skip/main/PeanutSkip.user.js) · [Read the source](./PeanutSkip.user.js) · [Open the training replay](https://www.youtube.com/watch?v=8D_LGwHqbac)
 
@@ -11,6 +11,14 @@ Skip the recurring helicopter sub celebration and Yoda scream in TheBurntPeanut�
 3. Open the training replay above. Click **Learn and test both** in the player. Leave it open for about a minute. It samples 12:00 and 34:43 with the player muted, tests both at 4×, and returns to your position.
 4. Once you see **Both detected**, play another [TheBurntPeanut replay](https://www.youtube.com/@TheBurntPeanut/streams). Use normal speed for best results. If the panel asks for audio access, click the player to start matching.
 
+## Change skip times
+
+Click **Peanut Skip** in the upper left of the video. Set **Wait** and **Skip** for each alert, then click **Save times**. Times apply immediately to new and saved matches across Peanut replays in this browser. No reload or rescan is needed.
+
+- **Wait** keeps the first part of an alert. Increase this if the skip starts too early.
+- **Skip** controls how many seconds to jump. **Ends at** shows how far into the alert playback resumes.
+- Use whole seconds (0–120 for Wait and 1–120 for Skip). **Reset to defaults** followed by **Save times** restores Subs to 3 + 25 and Yoda to 0 + 20.
+
 ## While watching
 
 Open **Peanut Skip** near the upper left of the player to see timestamps, play through a saved match or pause skipping. New sounds take a few seconds to recognize. The same timing applies to new and saved matches. A late detection still lands at the original end time.
@@ -18,8 +26,8 @@ Open **Peanut Skip** near the upper left of the player to see timestamps, play t
 | Control | Action |
 | --- | --- |
 | Undo or Alt + U | Replay the last skip within seven seconds |
-| Alt + J | Skip 25 seconds immediately |
-| Alt + K | Skip 20 seconds for Yoda |
+| Alt + J | Jump immediately by the Subs skip length |
+| Alt + K | Jump immediately by the Yoda skip length |
 | Stop scan | Pause a background scan and save progress |
 
 ## Optional advance scan
