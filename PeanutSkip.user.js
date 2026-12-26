@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Peanut Skip
 // @namespace    local.peanut.skip
-// @version      1.2.2
-// @description  Private 30-second sub and 20-second Yoda skips for TheBurntPeanut replays
+// @version      1.3.0
+// @description  Private 25-second sub and 20-second Yoda skips for TheBurntPeanut replays
 // @match        https://www.youtube.com/*
 // @noframes
 // @run-at       document-start
@@ -16,8 +16,9 @@
 (() => {
 'use strict';
 const seed = '8D_LGwHqbac', queue = ['RgCeVr_S9z4','v8qeC-e-AjU','ADAlZ9d-QXo'];
-const labels = ['Subs','Yoda'], times = [720,2083], seconds = [30,20];
-const skipEnd = clip => clip.t + seconds[clip.k];
+const labels = ['Subs','Yoda'], times = [720,2083], seconds = [25,20], lead = [3,0];
+const skipStart = clip => clip.t + (clip.manual ? 0 : lead[clip.k]);
+const skipEnd = clip => skipStart(clip) + seconds[clip.k];
 const videoId = () => location.pathname === '/watch' && new URL(location.href).searchParams.get('v');
 const get = GM_getValue, put = GM_setValue;
 const fmt = s => new Date(Math.max(0,s)*1000).toISOString().slice(11,19);
@@ -157,7 +158,7 @@ function examine(p,t){
       clips.push(item);clips.sort((a,b)=>a.t-b.t);put('clips_'+id,clips);
     }
   }
-  if(mode==='watch')jump(item);
+  if(mode==='watch')due();
   else render();
 }
 const samples=new Float32Array(size);
@@ -229,7 +230,7 @@ function rewind(){
 function due(){
   if(!v||v.paused||v.seeking||busy||mode!=='watch'||!running||v.closest('.ad-showing'))return;
   if(v.currentTime>=bypass)bypass=-1;
-  const clip=clips.find(c=>v.currentTime>=c.t-.08&&v.currentTime<skipEnd(c)-.25);
+  const clip=clips.find(c=>v.currentTime>=skipStart(c)&&v.currentTime<skipEnd(c)-.25);
   if(clip)jump(clip);
 }
 function el(tag,parent,txt){
@@ -266,7 +267,7 @@ function paint(){
   toggle.hidden=!box.hidden;
   note.textContent=status||(mode==='scan'?'Muted scan · '+(queue.indexOf(id)+1)+' of 3':!running?'Paused':!refs.length?'Learn both alerts from the example VOD':audio?.state==='suspended'?'Click to enable sound matching':checked&&performance.now()-checked<3000?'Matching both alerts':v?.paused?'Ready on play':'Waiting for player audio');
   const resolution=v.videoHeight?v.videoHeight+'p':'loading';
-  progress.textContent=(mode==='scan'?fmt(v.currentTime)+' / '+fmt(v.duration||0)+' · '+v.playbackRate+'× · '+resolution+' · ':'')+clips.length+' saved here · Subs '+seconds[0]+' s · Yoda '+seconds[1]+' s';
+  progress.textContent=(mode==='scan'?fmt(v.currentTime)+' / '+fmt(v.duration||0)+' · '+v.playbackRate+'× · '+resolution+' · ':'')+clips.length+' saved here · Subs '+seconds[0]+' s after '+lead[0]+' s · Yoda '+seconds[1]+' s';
 }
 function render(){
   if(!controls)return;
@@ -446,7 +447,7 @@ document.addEventListener('play',e=>{
 document.addEventListener('keydown',e=>{
   if(!v||busy||mode!=='watch'||!e.altKey||e.repeat||e.ctrlKey||e.target.closest?.('input,textarea,[contenteditable=true]'))return;
   if(e.code==='KeyU')rewind();
-  else if(e.code==='KeyJ'||e.code==='KeyK')jump({k:e.code==='KeyJ'?0:1,t:v.currentTime});
+  else if(e.code==='KeyJ'||e.code==='KeyK')jump({k:e.code==='KeyJ'?0:1,t:v.currentTime,manual:true});
   else return;
   e.preventDefault();e.stopPropagation();
 },true);

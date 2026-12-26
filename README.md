@@ -1,6 +1,6 @@
 # Peanut Skip
 
-Skip the recurring helicopter sub celebration and Yoda scream in TheBurntPeanut’s YouTube replays. Each skip ends **30 seconds after a sub celebration starts** or **20 seconds after Yoda starts**. Updating applies these timings to existing matches without rescanning. This unofficial userscript runs locally in Brave with Tampermonkey.
+Skip the recurring helicopter sub celebration and Yoda scream in TheBurntPeanut’s YouTube replays. For subs, the player keeps the first **3 seconds** and then skips **25 seconds**. An alert detected at 12:00 skips from 12:03 to 12:28. Yoda skips from the detected start to **20 seconds** later. Updating applies these timings to existing matches without rescanning. This unofficial userscript runs locally in Brave with Tampermonkey.
 
 [Install Peanut Skip](https://raw.githubusercontent.com/Pixx-z/Peanut-Skip/main/PeanutSkip.user.js) · [Read the source](./PeanutSkip.user.js) · [Open the training replay](https://www.youtube.com/watch?v=8D_LGwHqbac)
 
@@ -13,12 +13,12 @@ Skip the recurring helicopter sub celebration and Yoda scream in TheBurntPeanut�
 
 ## While watching
 
-Open **Peanut Skip** near the upper left of the player to see timestamps, play through a saved match or pause skipping. New sounds take a few seconds to recognize. Saved matches skip as soon as playback reaches them.
+Open **Peanut Skip** near the upper left of the player to see timestamps, play through a saved match or pause skipping. New sounds take a few seconds to recognize. The same timing applies to new and saved matches. A late detection still lands at the original end time.
 
 | Control | Action |
 | --- | --- |
 | Undo or Alt + U | Replay the last skip within seven seconds |
-| Alt + J | Skip 30 seconds for a sub celebration |
+| Alt + J | Skip 25 seconds immediately |
 | Alt + K | Skip 20 seconds for Yoda |
 | Stop scan | Pause a background scan and save progress |
 
@@ -26,7 +26,7 @@ Open **Peanut Skip** near the upper left of the player to see timestamps, play t
 
 In a **separate tab**, open the training replay and choose **Scan next 3**. Peanut Skip scans a fixed sample of three consecutive Tarkov replays after the training video, in [first](https://www.youtube.com/watch?v=RgCeVr_S9z4), [second](https://www.youtube.com/watch?v=v8qeC-e-AjU), [third](https://www.youtube.com/watch?v=ADAlZ9d-QXo) order. It does not follow your watch history.
 
-The scanner requests **144p** in its own tab and displays the actual resolution beside the speed. It keeps YouTube’s quality preference separate by suppressing writes to that preference in the scan tab. If 144p is unavailable or YouTube changes the player, scanning continues at the available quality. Normal viewing tabs keep their own resolution.
+The **Audio** time shows the last audio analyzed. If the audio disconnects, the scanner retries from its last checkpoint. The scanner requests **144p** in its own tab and displays the actual resolution beside the speed. It keeps YouTube’s quality preference separate by suppressing writes to that preference in the scan tab. If 144p is unavailable or YouTube changes the player, scanning continues at the available quality. Normal viewing tabs keep their own resolution.
 
 Leave the scan tab open and the computer awake. You can watch in another tab. The queue plays muted at 4×, takes about 5½ hours plus buffering, uses bandwidth and may change your YouTube watch history and resume positions. Use **Stop scan** before closing the tab so **Resume scan** is available. If the tab closed unexpectedly, reopen the active replay with `#peanut-scan` appended to its URL.
 
