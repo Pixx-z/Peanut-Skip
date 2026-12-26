@@ -1,0 +1,34 @@
+# Peanut Skip
+
+Skip the recurring helicopter sub celebration and Yoda scream in TheBurntPeanut’s YouTube replays. Each skip ends **20 seconds after the estimated start**. This unofficial userscript runs locally in Brave with Tampermonkey.
+
+[Install Peanut Skip](https://raw.githubusercontent.com/Pixx-z/Peanut-Skip/main/PeanutSkip.user.js) · [Read the source](./PeanutSkip.user.js) · [Open the training replay](https://www.youtube.com/watch?v=8D_LGwHqbac)
+
+## Set up once
+
+1. Install [Tampermonkey](https://www.tampermonkey.net/) in desktop Brave. In **Extensions → Manage extensions → Tampermonkey → Details**, turn on **Allow User Scripts** if prompted. Review scripts before installing them.
+2. Open the **Install Peanut Skip** link above and choose **Install**. Reload any YouTube tabs you already had open.
+3. Open the training replay above. Click **Learn and test both** in the player. Leave it open for about a minute. It samples 12:00 and 34:43 with the player muted, tests both at 4×, and returns to your position.
+4. Once you see **Both detected**, play another [TheBurntPeanut replay](https://www.youtube.com/@TheBurntPeanut/streams). Use normal speed for best results. If the panel asks for audio access, click the player to start matching.
+
+## While watching
+
+Open **Peanut Skip** near the upper left of the player to see timestamps, play through a saved match or pause skipping. New sounds take a few seconds to recognize. Saved matches skip as soon as playback reaches them.
+
+| Control | Action |
+| --- | --- |
+| Undo or Alt + U | Replay the last skip within seven seconds |
+| Alt + J or Alt + K | Jump forward 20 seconds manually for subs or Yoda |
+| Stop scan | Pause a background scan and save progress |
+
+## Optional advance scan
+
+In a **separate tab**, open the training replay and choose **Scan next 3**. Version 1.0 scans a fixed sample of three consecutive Tarkov replays after the training video, in [first](https://www.youtube.com/watch?v=RgCeVr_S9z4), [second](https://www.youtube.com/watch?v=v8qeC-e-AjU), [third](https://www.youtube.com/watch?v=ADAlZ9d-QXo) order. It does not follow your watch history.
+
+Leave the scan tab open and the computer awake. You can watch in another tab. The queue plays muted at 4×, takes about 5½ hours plus buffering, uses bandwidth and may change your YouTube watch history and resume positions. Use **Stop scan** before closing the tab so **Resume scan** is available. If the tab closed unexpectedly, reopen the active replay with `#peanut-scan` appended to its URL.
+
+## Limits and privacy
+
+The detector compares audio patterns. It can miss quiet or changed alerts and can mistake similar sounds for a match. It cannot identify every donation or detect a silent animation. Only the two training timestamps are built in. Matching works on other replays without running the optional queue.
+
+The script loads on www.youtube.com to handle YouTube navigation. It checks the channel before analyzing player audio. It uses no microphone and keeps frequency peaks, timestamps and scan progress in Tampermonkey. It makes no SponsorBlock submissions and includes no audio or video files. Disable it in the Tampermonkey dashboard at any time. Reinstall from the link above to update manually.
