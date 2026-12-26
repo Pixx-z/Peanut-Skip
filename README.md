@@ -1,6 +1,6 @@
 # Peanut Skip
 
-Skip the recurring helicopter sub celebration and Yoda scream in TheBurntPeanut’s YouTube replays. Each skip ends **20 seconds after the estimated start**. This unofficial userscript runs locally in Brave with Tampermonkey.
+Skip the recurring helicopter sub celebration and Yoda scream in TheBurntPeanut’s YouTube replays. Each skip ends **25 seconds after a sub celebration starts** or **20 seconds after Yoda starts**. Updating applies these timings to existing matches without rescanning. This unofficial userscript runs locally in Brave with Tampermonkey.
 
 [Install Peanut Skip](https://raw.githubusercontent.com/Pixx-z/Peanut-Skip/main/PeanutSkip.user.js) · [Read the source](./PeanutSkip.user.js) · [Open the training replay](https://www.youtube.com/watch?v=8D_LGwHqbac)
 
@@ -18,12 +18,13 @@ Open **Peanut Skip** near the upper left of the player to see timestamps, play t
 | Control | Action |
 | --- | --- |
 | Undo or Alt + U | Replay the last skip within seven seconds |
-| Alt + J or Alt + K | Jump forward 20 seconds manually for subs or Yoda |
+| Alt + J | Skip 25 seconds for a sub celebration |
+| Alt + K | Skip 20 seconds for Yoda |
 | Stop scan | Pause a background scan and save progress |
 
 ## Optional advance scan
 
-In a **separate tab**, open the training replay and choose **Scan next 3**. Version 1.1 scans a fixed sample of three consecutive Tarkov replays after the training video, in [first](https://www.youtube.com/watch?v=RgCeVr_S9z4), [second](https://www.youtube.com/watch?v=v8qeC-e-AjU), [third](https://www.youtube.com/watch?v=ADAlZ9d-QXo) order. It does not follow your watch history.
+In a **separate tab**, open the training replay and choose **Scan next 3**. Peanut Skip scans a fixed sample of three consecutive Tarkov replays after the training video, in [first](https://www.youtube.com/watch?v=RgCeVr_S9z4), [second](https://www.youtube.com/watch?v=v8qeC-e-AjU), [third](https://www.youtube.com/watch?v=ADAlZ9d-QXo) order. It does not follow your watch history.
 
 The scanner requests **144p** in its own tab and displays the actual resolution beside the speed. It keeps YouTube’s quality preference separate by suppressing writes to that preference in the scan tab. If 144p is unavailable or YouTube changes the player, scanning continues at the available quality. Normal viewing tabs keep their own resolution.
 
