@@ -1,6 +1,6 @@
 # Peanut Skip
 
-Skip the recurring helicopter sub celebration and Yoda scream in TheBurntPeanut’s YouTube replays. Each skip ends **25 seconds after a sub celebration starts** or **20 seconds after Yoda starts**. Updating applies these timings to existing matches without rescanning. This unofficial userscript runs locally in Brave with Tampermonkey.
+Skip the recurring helicopter sub celebration and Yoda scream in TheBurntPeanut’s YouTube replays. Each skip ends **30 seconds after a sub celebration starts** or **20 seconds after Yoda starts**. Updating applies these timings to existing matches without rescanning. This unofficial userscript runs locally in Brave with Tampermonkey.
 
 [Install Peanut Skip](https://raw.githubusercontent.com/Pixx-z/Peanut-Skip/main/PeanutSkip.user.js) · [Read the source](./PeanutSkip.user.js) · [Open the training replay](https://www.youtube.com/watch?v=8D_LGwHqbac)
 
@@ -18,7 +18,7 @@ Open **Peanut Skip** near the upper left of the player to see timestamps, play t
 | Control | Action |
 | --- | --- |
 | Undo or Alt + U | Replay the last skip within seven seconds |
-| Alt + J | Skip 25 seconds for a sub celebration |
+| Alt + J | Skip 30 seconds for a sub celebration |
 | Alt + K | Skip 20 seconds for Yoda |
 | Stop scan | Pause a background scan and save progress |
 

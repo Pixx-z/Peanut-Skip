@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Peanut Skip
 // @namespace    local.peanut.skip
-// @version      1.2.0
-// @description  Private 25-second sub and 20-second Yoda skips for TheBurntPeanut replays
+// @version      1.2.1
+// @description  Private 30-second sub and 20-second Yoda skips for TheBurntPeanut replays
 // @match        https://www.youtube.com/*
 // @noframes
 // @run-at       document-start
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const seed = '8D_LGwHqbac', queue = ['RgCeVr_S9z4','v8qeC-e-AjU','ADAlZ9d-QXo'];
-const labels = ['Subs','Yoda'], times = [720,2083], seconds = [25,20];
+const labels = ['Subs','Yoda'], times = [720,2083], seconds = [30,20];
 const skipEnd = clip => clip.t + seconds[clip.k];
 const videoId = () => location.pathname === '/watch' && new URL(location.href).searchParams.get('v');
 const get = GM_getValue, put = GM_setValue;
